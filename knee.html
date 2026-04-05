@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+  />
+  <title>膝痛评估系统</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --primary: #2563eb;
+      --primary-soft: #eef4ff;
+      --bg: #f4f7fb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d7dfeb;
+      --card-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --danger: #ef4444;
+      --success: #16a34a;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: 148px;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #4f8cff);
+      padding: 18px 16px 14px;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.22);
+border-radius: 24px;
+margin: 8px;
+
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.35;
+    }
+
+    .header p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      opacity: 0.95;
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .progress-inner {
+      width: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: #fff;
+      transition: width 0.25s ease;
+    }
+
+    .content {
+      padding: 16px 16px 40px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .section-tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e8f0ff;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .title {
+      margin: 0 0 8px;
+      font-size: 19px;
+      line-height: 1.45;
+    }
+
+    .desc {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      background: #fff;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .options.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .option {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1.45;
+      transition: all 0.2s ease;
+      user-select: none;
+      touch-action: manipulation;
+      position: relative;
+      z-index: 1;
+    }
+
+    .option.small {
+      font-size: 13px;
+      padding: 10px;
+    }
+
+    .option.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    .option input {
+      display: none;
+    }
+
+    .tip {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      font-size: 13px;
+      line-height: 1.7;
+      color: #475569;
+    }
+
+    .warn {
+      background: #fff5f5;
+      border-left-color: var(--danger);
+      color: #991b1b;
+    }
+
+    .ok {
+      background: #f0fdf4;
+      border-left-color: var(--success);
+      color: #166534;
+    }
+
+    .video-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #eff6ff, #eef2ff);
+      color: #1e40af;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(244, 247, 251, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(203, 213, 225, 0.5);
+    }
+
+    .footer-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      min-height: 52px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .report {
+      display: grid;
+      gap: 12px;
+    }
+
+    .report-item {
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .report-item h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .report-item ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .report-item li,
+    .report-item p {
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .badges {
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin: 4px 6px 0 0;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 12px;
+    }
+.site-footer-note{
+  margin: 8px 16px 24px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+.site-footer-note p{
+  margin: 4px 0;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.6;
+}
+.range{
+  width:100%;
+  accent-color: var(--primary);
+}
+.range-labels{
+  margin-top:6px;
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  color: var(--muted);
+}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>大疗愈 · 膝痛评估系统</h1>
+      <p>基于医学评估流程的专业诊断工具</p>
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="stepText">第 1 步 / 7</span>
+          <span id="stepName">问诊</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-inner" id="progressInner"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content" id="content"></div>
+
+    <div class="footer">
+      <div class="footer-inner">
+        <button class="btn-secondary" id="prevBtn">上一步</button>
+        <button class="btn-primary" id="nextBtn">下一步</button>
+      </div>
+    </div>
+<div class="site-footer-note">
+  <p>© 2026 大疗愈. All Rights Reserved.</p>
+  <p>本系统依托《大疗愈膝痛课程》知识体系开发，仅供已购课老师学习与辅助评估使用。</p>
+  <p>本工具仅作教学与健康管理参考，不构成医疗诊断或治疗建议；出现红旗症状请及时就医。</p>
+</div>
+
+  <script>
+    const state = {
+      currentStep: 0,
+      basic: { age: "", job: "", body: "" },
+      symptom: {
+        painPosition: "",
+        painType: "",
+        duration: "",
+        whenPain: [] , painScore: 0
+      },
+      history: [],
+      redFlags: [],
+      visceral: {
+        pushResult: "",
+        hits: []
+      },
+      neuro: {
+        hoffman: "",
+        kneeJerk: "",
+        babinski: "",
+        sciaticPositive: "",
+        sciaticFootBoost: "",
+        sciaticAngle: "",
+        peripheral: []
+      },
+      joint: {
+        activePain: "",
+        passivePain: "",
+        hits: []
+      },
+      muscle: {
+        confirmed: "",
+        hits: [],
+        reliefAfterTreatment: ""
+      },
+      ultimate: {
+        yizhiChanDone: "",
+        fushouYongchangDone: "",
+        finalRetest: ""
+      },
+      report: {
+        needMedical: []
+      }
+    };
+
+    const painPositionOptions = ["膝前痛", "膝后痛", "膝内痛", "膝外痛", "膝盖周围都痛"];
+    const painTypeOptions = ["刺痛", "钝痛", "酸痛", "胀痛", "灼烧痛", "电击样疼痛", "麻痛"];
+    const durationOptions = ["3天以内（急性）", "3天-6周（亚急性）", "6周以上（慢性）"];
+    const whenPainOptions = ["上楼梯痛", "下楼梯痛", "下蹲痛", "久坐起来痛", "走路痛", "跑步痛", "静息痛（不动也痛）", "夜间痛"];
+    const historyOptions = ["外伤史", "手术史", "用药史", "过敏史", "家族史", "既往史（高血压、糖尿病等）", "月经史（女性）", "个人史（烟酒、运动习惯）"];
+    const redFlagOptions = ["静息痛（不动也痛）", "夜间痛（睡觉被痛醒）", "不明原因体重下降", "发热", "关节红肿发热", "外伤后剧烈肿胀", "无法负重行走", "关节明显畸形"];
+
+    const steps = [
+      { name: "问诊", render: renderConsultation, validate: validateConsultation },
+      { name: "内脏评估", render: renderVisceral, validate: validateVisceral },
+      { name: "神经评估", render: renderNeuro, validate: validateNeuro },
+      { name: "关节评估", render: renderJoint, validate: validateJoint },
+      { name: "肌肉评估", render: renderMuscle, validate: validateMuscle },
+      { name: "终极手法", render: renderUltimate, validate: validateUltimate },
+      { name: "评估报告", render: renderReport, validate: () => true }
+    ];
+
+    const content = document.getElementById("content");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressInner = document.getElementById("progressInner");
+    const stepText = document.getElementById("stepText");
+    const stepName = document.getElementById("stepName");
+
+    function render() {
+      const step = steps[state.currentStep];
+      stepText.textContent = `第 ${state.currentStep + 1} 步 / ${steps.length}`;
+      stepName.textContent = step.name;
+      progressInner.style.width = `${((state.currentStep + 1) / steps.length) * 100}%`;
+      content.innerHTML = step.render();
+      bindInputs();
+      prevBtn.disabled = state.currentStep === 0;
+      nextBtn.textContent = state.currentStep === steps.length - 1 ? "重新评估" : "下一步";
+    }
+
+    function bindInputs() {
+      const age = document.getElementById("age");
+      const job = document.getElementById("job");
+      const body = document.getElementById("body");
+
+      if (age) age.oninput = event => state.basic.age = event.target.value;
+      if (job) job.oninput = event => state.basic.job = event.target.value;
+const painScore = document.getElementById("painScore");
+const painScoreValue = document.getElementById("painScoreValue");
+if (painScore) {
+  painScore.oninput = event => {
+    state.symptom.painScore = Number(event.target.value);
+    if (painScoreValue) painScoreValue.textContent = event.target.value;
+  };
+}
+
+      if (body) body.oninput = event => state.basic.body = event.target.value;
+    }
+
+    content.addEventListener("click", event => {
+      const option = event.target.closest(".option");
+      if (!option || !content.contains(option)) return;
+
+      const type = option.dataset.type;
+      const name = option.dataset.name;
+      const value = option.dataset.value;
+
+      handleOptionClick(type, name, value);
+      render();
+    });
+
+    function nextStep() {
+      if (state.currentStep === steps.length - 1) {
+        location.reload();
+        return;
+      }
+
+      const valid = steps[state.currentStep].validate();
+      if (!valid) return;
+
+      if (state.currentStep === 0 && state.redFlags.length > 0) {
+        addMedicalAdvice("建议先就医检查，排除严重问题后再进行评估");
+      }
+
+      if (state.currentStep === 2 && isCentralAbnormal()) {
+        addMedicalAdvice("中枢神经可能有问题，建议就医检查后再继续");
+      }
+
+      if (state.currentStep === 2 && state.neuro.peripheral.includes("胫神经阳性")) {
+        addMedicalAdvice("胫神经阳性，椎管内可能有问题，建议就医");
+      }
+
+      if (state.currentStep === 3) {
+        state.joint.hits.forEach(item => {
+          if (
+            item.includes("腘窝囊肿") ||
+            item.includes("后交叉韧带") ||
+            item.includes("前交叉韧带") ||
+            item.includes("3级半月板损伤")
+          ) {
+            addMedicalAdvice(item + "，建议就医处理");
+          }
+        });
+      }
+
+      state.currentStep += 1;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function prevStepFn() {
+      if (state.currentStep === 0) return;
+      state.currentStep -= 1;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function addMedicalAdvice(text) {
+      if (!state.report.needMedical.includes(text)) {
+        state.report.needMedical.push(text);
+      }
+    }
+
+    function isCentralAbnormal() {
+      return (
+        state.neuro.hoffman === "有" ||
+        state.neuro.kneeJerk === "反应很亢奋（弹跳幅度很大）" ||
+        state.neuro.kneeJerk === "完全没反应" ||
+        state.neuro.babinski === "脚趾扇形分开 + 大拇指上翘"
+      );
+    }
+
+    function needUltimate() {
+      return state.muscle.reliefAfterTreatment === "没减轻";
+    }
+
+function validateConsultation() {
+  return true; // 不阻断，直接放行
+}
+
+
+    function validateVisceral() {
+      if (!state.visceral.pushResult) {
+        alert("请先选择推肾膀后的结果");
+        return false;
+      }
+      return true;
+    }
+
+    function validateNeuro() {
+      if (!state.neuro.hoffman || !state.neuro.kneeJerk || !state.neuro.babinski) {
+        alert("请先完成三反评估");
+        return false;
+      }
+      if (!isCentralAbnormal() && state.neuro.sciaticPositive === "") {
+        alert("请继续完成周围神经评估");
+        return false;
+      }
+      return true;
+    }
+
+    function validateJoint() {
+      if (!state.joint.activePain) {
+        alert("请先完成主动测试");
+        return false;
+      }
+      if (state.joint.activePain === "疼" && !state.joint.passivePain) {
+        alert("请继续完成被动测试");
+        return false;
+      }
+      return true;
+    }
+
+    function validateMuscle() {
+      if (!state.muscle.confirmed) {
+        alert("请先确认是否为肌肉问题");
+        return false;
+      }
+      if (state.muscle.confirmed === "是" && !state.muscle.reliefAfterTreatment) {
+        alert("请完成处理后复测");
+        return false;
+      }
+      return true;
+    }
+
+    function validateUltimate() {
+      if (needUltimate() && !state.ultimate.finalRetest) {
+        alert("请完成最终复测");
+        return false;
+      }
+      return true;
+    }
+
+    function optionSingle(name, value, currentValue, extraClass = "") {
+      return `
+        <label class="option ${currentValue === value ? "active" : ""} ${extraClass}" data-type="single" data-name="${name}" data-value="${value}">
+          <input type="radio" name="${name}" value="${value}" ${currentValue === value ? "checked" : ""}>
+          ${value}
+        </label>
+      `;
+    }
+
+    function optionMulti(name, value, currentValues, extraClass = "") {
+      return `
+        <label class="option ${currentValues.includes(value) ? "active" : ""} ${extraClass}" data-type="multi" data-name="${name}" data-value="${value}">
+          <input type="checkbox" name="${name}" value="${value}" ${currentValues.includes(value) ? "checked" : ""}>
+          ${value}
+        </label>
+      `;
+    }
+
+    function toggleMulti(name, value) {
+      let target = null;
+
+      if (name === "whenPain") target = state.symptom.whenPain;
+      if (name === "history") target = state.history;
+      if (name === "redFlags") target = state.redFlags;
+      if (name === "visceralHits") target = state.visceral.hits;
+      if (name === "jointHits") target = state.joint.hits;
+      if (name === "muscleHits") target = state.muscle.hits;
+
+      if (!target) return;
+
+      const index = target.indexOf(value);
+      if (index >= 0) {
+        target.splice(index, 1);
+      } else {
+        target.push(value);
+      }
+    }
+
+    function hasPeripheral(name) {
+      return state.neuro.peripheral.includes(name);
+    }
+
+    function setPeripheral(name, isPositive) {
+      const exists = state.neuro.peripheral.includes(name);
+      if (isPositive && !exists) state.neuro.peripheral.push(name);
+      if (!isPositive && exists) {
+        state.neuro.peripheral = state.neuro.peripheral.filter(item => item !== name);
+      }
+    }
+
+    function handleOptionClick(type, name, value) {
+      if (type === "single") {
+        if (name === "painPosition") state.symptom.painPosition = value;
+        if (name === "painType") state.symptom.painType = value;
+        if (name === "duration") state.symptom.duration = value;
+
+        if (name === "pushResult") state.visceral.pushResult = value;
+
+        if (name === "hoffman") state.neuro.hoffman = value;
+        if (name === "kneeJerk") state.neuro.kneeJerk = value;
+        if (name === "babinski") state.neuro.babinski = value;
+        if (name === "sciaticPositive") {
+          state.neuro.sciaticPositive = value;
+          if (value === "否") {
+            state.neuro.sciaticFootBoost = "";
+            state.neuro.sciaticAngle = "";
+          }
+        }
+        if (name === "sciaticFootBoost") state.neuro.sciaticFootBoost = value;
+        if (name === "sciaticAngle") state.neuro.sciaticAngle = value;
+
+        if (name === "tibial") setPeripheral("胫神经阳性", value === "是");
+        if (name === "femoral") setPeripheral("股神经阳性", value === "是");
+        if (name === "obturator") setPeripheral("闭孔神经阳性", value === "是");
+        if (name === "lateralFemoralCutaneous") setPeripheral("股外侧皮神经阳性", value === "是");
+
+        if (name === "activePain") state.joint.activePain = value;
+        if (name === "passivePain") state.joint.passivePain = value;
+
+        if (name === "muscleConfirmed") state.muscle.confirmed = value;
+        if (name === "reliefAfterTreatment") state.muscle.reliefAfterTreatment = value;
+
+        if (name === "yizhiChanDone") state.ultimate.yizhiChanDone = value;
+        if (name === "fushouYongchangDone") state.ultimate.fushouYongchangDone = value;
+        if (name === "finalRetest") state.ultimate.finalRetest = value;
+      } else {
+        toggleMulti(name, value);
+      }
+    }
+
+function renderConsultation() {
+  const redWarning = state.redFlags.length > 0
+    ? `<div class="tip warn">⚠ 已命中红旗症状，建议尽快就医检查（可继续下一步）。</div>`
+    : "";
+
+  return `
+    <div class="card">
+      <div class="section-tag">第一步：问诊</div>
+      <h2 class="title">本症史忌</h2>
+      <p class="desc">基本信息与灵魂四问均可跳过，不影响继续下一步。</p>
+
+      <div class="field">
+        <label class="label">您的年龄（选填）</label>
+        <input class="input" id="age" type="number" placeholder="例如：32" value="${state.basic.age}">
+      </div>
+      <div class="field">
+        <label class="label">您的职业（选填）</label>
+        <input class="input" id="job" type="text" placeholder="例如：上班族 / 跑者" value="${state.basic.job}">
+      </div>
+      <div class="field">
+        <label class="label">您的身高体重（选填）</label>
+        <input class="input" id="body" type="text" placeholder="例如：175cm / 68kg" value="${state.basic.body}">
+      </div>
+      <div class="tip">这部分不填也可以继续，不影响后续流程。</div>
+    </div>
+
+    <div class="card">
+      <div class="section-tag">症：灵魂四问</div>
+      <div class="field">
+        <label class="label">当前疼痛评分：<span id="painScoreValue">${state.symptom.painScore}</span> / 10</label>
+        <input id="painScore" class="range" type="range" min="0" max="10" step="1" value="${state.symptom.painScore}">
+        <div class="range-labels"><span>0 不痛</span><span>10 满分痛</span></div>
+      </div>
+      <div class="field">
+        <label class="label">Q1：哪里痛？</label>
+        <div class="options">
+          ${painPositionOptions.map(item => optionSingle("painPosition", item, state.symptom.painPosition)).join("")}
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">Q2：怎么痛？</label>
+        <div class="options two">
+          ${painTypeOptions.map(item => optionSingle("painType", item, state.symptom.painType, "small")).join("")}
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">Q3：痛多久了？</label>
+        <div class="options">
+          ${durationOptions.map(item => optionSingle("duration", item, state.symptom.duration)).join("")}
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">Q4：什么时候痛？（多选）</label>
+        <div class="options two">
+          ${whenPainOptions.map(item => optionMulti("whenPain", item, state.symptom.whenPain, "small")).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-tag">史：病史 8 问</div>
+      <div class="field">
+        <label class="label">是否有以下情况？（多选）</label>
+        <div class="options two">
+          ${historyOptions.map(item => optionMulti("history", item, state.history, "small")).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-tag">忌：禁忌症排查</div>
+      <div class="field">
+        <label class="label">是否有以下红旗症状？（任一勾选即触发就医提示）</label>
+        <div class="options two">
+          ${redFlagOptions.map(item => optionMulti("redFlags", item, state.redFlags, "small")).join("")}
+        </div>
+      </div>
+      ${redWarning}
+    </div>
+  `;
+}
+
+
+    function renderVisceral() {
+      return `
+        <div class="card">
+          <div class="section-tag">第二步：内脏评估</div>
+          <h2 class="title">心法：推下</h2>
+          <p class="desc">先做推肾膀；疼痛减轻再进入具体内脏评估，疼痛不变则进入神经评估。</p>
+
+          <div class="video-box">播放视频：推肾膀操作方法</div>
+
+          <div class="field">
+            <label class="label">做完推肾膀后，膝盖疼痛有变化吗？</label>
+            <div class="options two">
+              ${optionSingle("pushResult", "疼痛减轻", state.visceral.pushResult)}
+              ${optionSingle("pushResult", "疼痛不变", state.visceral.pushResult)}
+            </div>
+          </div>
+
+          ${state.visceral.pushResult === "疼痛不变"
+            ? `<div class="tip">和内脏无关，跳过内脏评估，进入神经评估。</div>`
+            : ""}
+        </div>
+
+        ${state.visceral.pushResult === "疼痛减轻" ? `
+          <div class="card">
+            <div class="section-tag">下六问</div>
+
+            <div class="field">
+              <label class="label">Q1：肾脏相关</label>
+              <div class="options">
+                ${optionMulti("visceralHits", "肾脏相关", state.visceral.hits, "small")}
+              </div>
+              <p class="muted">腰痛伴膝痛 / 小便异常 / 下肢浮肿 / 疲劳乏力</p>
+            </div>
+
+            <div class="field">
+              <label class="label">Q2：膀胱相关</label>
+              <div class="options">
+                ${optionMulti("visceralHits", "膀胱相关", state.visceral.hits, "small")}
+              </div>
+              <p class="muted">尿频尿急 / 排尿不畅 / 小腹胀痛</p>
+            </div>
+
+            <div class="field">
+              <label class="label">Q3：小肠相关</label>
+              <div class="options">
+                ${optionMulti("visceralHits", "小肠相关", state.visceral.hits, "small")}
+              </div>
+              <p class="muted">腹胀 / 消化不良 / 肚脐周围不适</p>
+            </div>
+
+            <div class="field">
+              <label class="label">Q4：大肠相关</label>
+              <div class="options">
+                ${optionMulti("visceralHits", "大肠相关", state.visceral.hits, "small")}
+              </div>
+              <p class="muted">便秘或腹泻 / 腹部左下或右下不适 / 排便不规律</p>
+            </div>
+
+            <div class="field">
+              <label class="label">Q5：子宫相关（女性）</label>
+              <div class="options">
+                ${optionMulti("visceralHits", "子宫相关", state.visceral.hits, "small")}
+              </div>
+              <p class="muted">月经不调 / 痛经 / 小腹坠胀 / 膝痛与月经周期相关</p>
+            </div>
+
+            <div class="field">
+              <label class="label">Q6：前列腺相关（男性）</label>
+              <div class="options">
+                ${optionMulti("visceralHits", "前列腺相关", state.visceral.hits, "small")}
+              </div>
+              <p class="muted">排尿困难 / 夜尿频繁 / 会阴部不适</p>
+            </div>
+
+            <div class="tip ${state.visceral.hits.length ? "ok" : ""}">
+              ${state.visceral.hits.length ? `已记录：${state.visceral.hits.join("、")}` : "全部未命中：内脏排除，进入神经评估"}
+            </div>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function renderNeuro() {
+      const centralAbnormal = isCentralAbnormal();
+
+      return `
+        <div class="card">
+          <div class="section-tag">第三步：神经评估</div>
+          <h2 class="title">心法：三反 + 抬拨拉展触</h2>
+          <p class="desc">任一中枢神经异常，建议就医检查后再继续。</p>
+
+          <div class="video-box">播放视频：三个反射的操作方法</div>
+
+          <div class="field">
+            <label class="label">Q1：霍夫曼反射</label>
+            <div class="options two">
+              ${optionSingle("hoffman", "有", state.neuro.hoffman)}
+              ${optionSingle("hoffman", "没有", state.neuro.hoffman)}
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label">Q2：膝跳反射</label>
+            <div class="options">
+              ${optionSingle("kneeJerk", "正常弹跳一下", state.neuro.kneeJerk)}
+              ${optionSingle("kneeJerk", "反应很亢奋（弹跳幅度很大）", state.neuro.kneeJerk)}
+              ${optionSingle("kneeJerk", "完全没反应", state.neuro.kneeJerk)}
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label">Q3：巴宾斯基反射</label>
+            <div class="options">
+              ${optionSingle("babinski", "脚趾向下屈曲（正常）", state.neuro.babinski)}
+              ${optionSingle("babinski", "脚趾扇形分开 + 大拇指上翘", state.neuro.babinski)}
+            </div>
+          </div>
+
+          ${centralAbnormal
+            ? `<div class="tip warn">中枢神经可能有问题，建议就医检查后再继续。</div>`
+            : `<div class="tip ok">三反正常，进入周围神经评估。</div>`}
+        </div>
+
+        ${!centralAbnormal ? renderPeripheralNeuro() : ""}
+      `;
+    }
+
+    function renderPeripheralNeuro() {
+      return `
+        <div class="card">
+          <div class="section-tag">周围神经评估</div>
+          <p class="desc">根据疼痛位置推荐顺序：${getPeripheralPriority(state.symptom.painPosition)}</p>
+
+          <div class="field">
+            <label class="label">【抬】坐骨神经评估：抬腿过程中，是否出现从臀部到腿后侧的麻痛？</label>
+            <div class="video-box">播放视频：直腿抬高试验</div>
+            <div class="options two">
+              ${optionSingle("sciaticPositive", "是", state.neuro.sciaticPositive)}
+              ${optionSingle("sciaticPositive", "否", state.neuro.sciaticPositive)}
+            </div>
+          </div>
+
+          ${state.neuro.sciaticPositive === "是" ? `
+            <div class="field">
+              <label class="label">追加排查：抬腿后再勾脚尖，麻痛是否加重？</label>
+              <div class="video-box">播放视频：足背屈加强试验</div>
+              <div class="options two">
+                ${optionSingle("sciaticFootBoost", "是", state.neuro.sciaticFootBoost)}
+                ${optionSingle("sciaticFootBoost", "否", state.neuro.sciaticFootBoost)}
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label">疼痛出现在抬腿多少度时？</label>
+              <div class="options">
+                ${optionSingle("sciaticAngle", "60度以内就痛 → 可能是梨状肌卡压", state.neuro.sciaticAngle)}
+                ${optionSingle("sciaticAngle", "超过60度才痛 → 坐骨神经本身问题", state.neuro.sciaticAngle)}
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="field">
+            <label class="label">【拨】胫神经评估：弹拨膝窝时，是否出现小腿后侧或足底的麻痛？</label>
+            <div class="video-box">播放视频：胫神经弹拨试验</div>
+            <div class="options two">
+              ${optionSingle("tibial", "是", hasPeripheral("胫神经阳性") ? "是" : "否")}
+              ${optionSingle("tibial", "否", hasPeripheral("胫神经阳性") ? "是" : "否")}
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label">【拉】股神经评估：趴着弯曲膝盖时，大腿前侧是否出现牵拉痛或麻痛？</label>
+            <div class="video-box">播放视频：股神经牵拉试验</div>
+            <div class="options two">
+              ${optionSingle("femoral", "是", hasPeripheral("股神经阳性") ? "是" : "否")}
+              ${optionSingle("femoral", "否", hasPeripheral("股神经阳性") ? "是" : "否")}
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label">【展】闭孔神经评估：腿向外打开并外旋时，大腿内侧或膝内侧是否疼痛？</label>
+            <div class="video-box">播放视频：外展外旋试验</div>
+            <div class="options two">
+              ${optionSingle("obturator", "是", hasPeripheral("闭孔神经阳性") ? "是" : "否")}
+              ${optionSingle("obturator", "否", hasPeripheral("闭孔神经阳性") ? "是" : "否")}
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label">【触】股外侧皮神经评估：按压髂前上棘下方时，大腿前外侧是否出现麻木或灼烧感？</label>
+            <div class="video-box">播放视频：触诊髂前上棘下方</div>
+            <div class="options two">
+              ${optionSingle("lateralFemoralCutaneous", "是", hasPeripheral("股外侧皮神经阳性") ? "是" : "否")}
+              ${optionSingle("lateralFemoralCutaneous", "否", hasPeripheral("股外侧皮神经阳性") ? "是" : "否")}
+            </div>
+          </div>
+
+          <div class="tip ${getNeuroSummary().length ? "ok" : ""}">
+            ${getNeuroSummary().length ? `已记录：${getNeuroSummary().join("、")}` : "全部阴性：神经排除，进入关节评估"}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJoint() {
+      const pathOptions = getJointOptionsByPosition();
+
+      return `
+        <div class="card">
+          <div class="section-tag">第四步：关节评估</div>
+          <h2 class="title">心法：主被 + 特殊</h2>
+          <p class="desc">先区分关节问题还是肌肉问题，再按疼痛位置进入特殊评估。</p>
+
+          <div class="field">
+            <label class="label">主动测试：自己做这个动作（如下蹲），疼吗？</label>
+            <div class="video-box">播放视频：主动测试示范（如下蹲）</div>
+            <div class="options two">
+              ${optionSingle("activePain", "不疼", state.joint.activePain)}
+              ${optionSingle("activePain", "疼", state.joint.activePain)}
+            </div>
+          </div>
+
+          ${state.joint.activePain === "不疼"
+            ? `<div class="tip">关节和肌肉都排除，建议复查前面的评估。</div>`
+            : ""}
+
+          ${state.joint.activePain === "疼" ? `
+            <div class="field">
+              <label class="label">被动测试：让别人帮你做同样的动作，还疼吗？</label>
+              <div class="video-box">播放视频：被动测试示范（躺下让别人帮你弯曲膝关节）</div>
+              <div class="options two">
+                ${optionSingle("passivePain", "疼", state.joint.passivePain)}
+                ${optionSingle("passivePain", "不疼/明显减轻", state.joint.passivePain)}
+              </div>
+            </div>
+
+            <div class="tip">主动疼 + 被动也疼，更偏向关节；主动疼 + 被动明显减轻，更偏向肌肉。</div>
+          ` : ""}
+        </div>
+
+        ${state.joint.activePain === "疼" ? `
+          <div class="card">
+            <div class="section-tag">特殊评估</div>
+            <div class="field">
+              <label class="label">根据疼痛位置记录阳性结果（可多选）</label>
+              <div class="options two">
+                ${pathOptions.length
+                  ? pathOptions.map(item => optionMulti("jointHits", item, state.joint.hits, "small")).join("")
+                  : "<p class='muted'>请先选择疼痛位置</p>"}
+              </div>
+            </div>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function renderMuscle() {
+      const muscleOptions = getMuscleOptionsByPosition();
+
+      return `
+        <div class="card">
+          <div class="section-tag">第五步：肌肉评估</div>
+          <h2 class="title">心法：定位置 → 找肌肉 → 对应处理</h2>
+
+          <div class="field">
+            <label class="label">之前主动被动测试中，被动时疼痛是否大幅减轻或消失？</label>
+            <div class="options two">
+              ${optionSingle("muscleConfirmed", "是", state.muscle.confirmed)}
+              ${optionSingle("muscleConfirmed", "否", state.muscle.confirmed)}
+            </div>
+          </div>
+
+          ${state.muscle.confirmed === "否"
+            ? `<div class="tip">返回关节评估，优先继续排查关节问题。</div>`
+            : ""}
+
+          ${state.muscle.confirmed === "是" ? `
+            <div class="field">
+              <label class="label">根据疼痛位置记录阳性肌肉（可多选）</label>
+              <div class="options two">
+                ${muscleOptions.map(item => optionMulti("muscleHits", item, state.muscle.hits, "small")).join("")}
+              </div>
+            </div>
+
+            <div class="video-box">
+              推荐处理方案：<br>
+              股内侧肌 → 血海穴 + 股内侧肌释放<br>
+              股外侧肌 → 梁丘穴 + 股外侧肌释放<br>
+              股直肌 → 髂前下棘起点松解 + 髋腰肌激活<br>
+              胫骨前肌 → 压痛点 + 胫骨前肌释放<br>
+              髋内收肌群 → 4字位松解<br>
+              半腱半膜肌 → 坐骨起点松解
+            </div>
+
+            <div class="field">
+              <label class="label">处理后疼痛有减轻吗？</label>
+              <div class="options two">
+                ${optionSingle("reliefAfterTreatment", "减轻", state.muscle.reliefAfterTreatment)}
+                ${optionSingle("reliefAfterTreatment", "没减轻", state.muscle.reliefAfterTreatment)}
+              </div>
+            </div>
+
+            ${state.muscle.reliefAfterTreatment === "减轻"
+              ? `<div class="tip ok">继续巩固，注意日常姿势。</div>`
+              : ""}
+
+            ${state.muscle.reliefAfterTreatment === "没减轻"
+              ? `<div class="tip warn">进入“福寿永昌 + 一指禅”。</div>`
+              : ""}
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderUltimate() {
+      return `
+        <div class="card">
+          <div class="section-tag">第六步：终极手法</div>
+          <h2 class="title">福寿永昌 + 一指禅</h2>
+
+          ${needUltimate() ? `
+            <div class="video-box">播放视频：福寿永昌 + 一指禅操作方法</div>
+
+            <div class="field">
+              <label class="label">〈一指禅〉是否已完成：用一个手指指出最痛的点，并把这个痛点松开？</label>
+              <div class="options two">
+                ${optionSingle("yizhiChanDone", "已完成", state.ultimate.yizhiChanDone)}
+                ${optionSingle("yizhiChanDone", "未完成", state.ultimate.yizhiChanDone)}
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label">〈福寿永昌〉是否已完成？</label>
+              <div class="video-box">
+                1. 手摆成“福寿永昌”的样子<br>
+                2. 用中指和无名指的 V 字底部覆盖痛点<br>
+                3. 松开痛点周围的长方形区域：上下各 4 横指，左右各 2 横指，并把四条边松开
+              </div>
+              <div class="options two">
+                ${optionSingle("fushouYongchangDone", "已完成", state.ultimate.fushouYongchangDone)}
+                ${optionSingle("fushouYongchangDone", "未完成", state.ultimate.fushouYongchangDone)}
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label">【最终复测】现在疼痛如何？</label>
+              <div class="options two">
+                ${optionSingle("finalRetest", "明显减轻", state.ultimate.finalRetest)}
+                ${optionSingle("finalRetest", "仍有疼痛", state.ultimate.finalRetest)}
+              </div>
+            </div>
+
+            ${state.ultimate.finalRetest === "明显减轻"
+              ? `<div class="tip ok">评估完成，继续巩固练习。</div>`
+              : ""}
+
+            ${state.ultimate.finalRetest === "仍有疼痛"
+              ? `<div class="tip warn">建议预约线下评估，进一步排查。</div>`
+              : ""}
+          ` : `
+            <div class="tip ok">当前不需要进入终极手法，可直接下一步查看报告。</div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderReport() {
+      const report = buildReport();
+
+      return `
+        <div class="card">
+          <div class="section-tag">评估完成</div>
+          <h2 class="title">个性化报告</h2>
+          <p class="desc">输出评估结果汇总、处理方案和日常注意事项。</p>
+
+          <div class="report">
+            <div class="report-item">
+              <h4>1. 评估结果汇总</h4>
+              <ul>
+                <li>内脏相关：${report.visceral}</li>
+                <li>神经相关：${report.neuro}</li>
+                <li>关节相关：${report.joint}</li>
+                <li>肌肉相关：${report.muscle}</li>
+              </ul>
+            </div>
+
+            <div class="report-item">
+              <h4>2. 处理方案</h4>
+              <ul>
+                ${report.actions.map(item => `<li>${item}</li>`).join("")}
+              </ul>
+            </div>
+
+            <div class="report-item">
+              <h4>3. 日常注意事项</h4>
+              <ul>
+                <li>姿势建议：避免久蹲、久跪、久坐后突然起身。</li>
+                <li>运动建议：优先低冲击运动，避免明显疼痛下硬练。</li>
+                <li>复查时间：建议 3-7 天后复测；如症状加重及时就医。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tip ${report.needMedical.length ? "warn" : "ok"}">
+            ${report.needMedical.length
+              ? `需要就医的项目：${report.needMedical.join("；")}`
+              : "当前未命中明确必须立即就医的项目，可先按建议处理并复测。"}
+          </div>
+
+          ${report.tags.length ? `
+            <div class="badges">
+              ${report.tags.map(tag => `<span class="badge">${tag}</span>`).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function getPeripheralPriority(position) {
+      const map = {
+        "膝前痛": "优先：股神经、股外侧皮神经",
+        "膝后痛": "优先：坐骨神经、胫神经",
+        "膝内痛": "优先：闭孔神经",
+        "膝外痛": "优先：股外侧皮神经",
+        "膝盖周围都痛": "建议依次排查：股神经、坐骨神经、闭孔神经、股外侧皮神经"
+      };
+      return map[position] || "请先选择疼痛位置";
+    }
+
+    function getJointOptionsByPosition() {
+      const position = state.symptom.painPosition;
+      const result = [];
+
+      if (position === "膝前痛" || position === "膝盖周围都痛") {
+        result.push("髌骨问题", "髌下脂肪垫问题", "膝前滑囊炎", "髌韧带问题");
+      }
+      if (position === "膝内痛" || position === "膝盖周围都痛") {
+        result.push("内侧副韧带问题", "内侧半月板问题", "鹅足区域问题");
+      }
+      if (position === "膝外痛" || position === "膝盖周围都痛") {
+        result.push("外侧副韧带问题", "外侧半月板问题");
+      }
+      if (position === "膝后痛" || position === "膝盖周围都痛") {
+        result.push("可能是腘窝囊肿（贝克囊肿）", "后交叉韧带可能损伤");
+      }
+
+      return result;
+    }
+
+    function getMuscleOptionsByPosition() {
+      const position = state.symptom.painPosition;
+
+      if (position === "膝前痛") {
+        return ["股四头肌问题", "股内侧肌问题", "股外侧肌问题", "股直肌代偿问题", "胫骨前肌问题"];
+      }
+      if (position === "膝内痛") {
+        return ["髋内收肌群问题", "半腱半膜肌问题"];
+      }
+      if (position === "膝外痛") {
+        return ["股外侧肌问题"];
+      }
+      if (position === "膝后痛") {
+        return ["半腱半膜肌问题"];
+      }
+      return ["股四头肌问题", "股内侧肌问题", "股外侧肌问题", "股直肌代偿问题", "胫骨前肌问题", "髋内收肌群问题", "半腱半膜肌问题"];
+    }
+
+    function getNeuroSummary() {
+      const result = [...state.neuro.peripheral];
+
+      if (state.neuro.sciaticPositive === "是") {
+        let text = "坐骨神经阳性";
+        if (state.neuro.sciaticFootBoost === "是") text += "（勾脚加重）";
+        if (state.neuro.sciaticAngle) text += `（${state.neuro.sciaticAngle.replace(" → ", "，")}）`;
+        result.unshift(text);
+      }
+
+      return [...new Set(result)];
+    }
+
+    function buildReport() {
+      const centralAbnormal = isCentralAbnormal();
+
+      const visceral = state.visceral.pushResult === "疼痛减轻"
+        ? (state.visceral.hits.length ? `是（${state.visceral.hits.join("、")}）` : "否（下六问未明确命中）")
+        : "否";
+
+      const neuro = centralAbnormal
+        ? "是（中枢神经异常征象）"
+        : (getNeuroSummary().length ? `是（${getNeuroSummary().join("、")}）` : "否");
+
+      const joint = state.joint.hits.length ? `是（${state.joint.hits.join("、")}）` : "否";
+      const muscle = state.muscle.hits.length ? `是（${state.muscle.hits.join("、")}）` : "否";
+
+      const actions = [];
+      const tags = [];
+
+      if (state.redFlags.length) {
+        actions.push("命中红旗症状，建议先就医检查，排除严重问题后再继续评估。");
+        tags.push("红旗提示");
+      }
+
+      if (state.visceral.hits.length) {
+        actions.push(`可自行处理的内脏相关项目：${state.visceral.hits.join("、")}，推荐对应内脏调理方案与视频。`);
+        tags.push("内脏相关");
+      }
+
+      if (centralAbnormal) {
+        actions.push("需要就医的项目：中枢神经异常征象。");
+        tags.push("建议就医");
+      } else if (getNeuroSummary().length) {
+        actions.push(`神经相关项目：${getNeuroSummary().join("、")}，推荐对应神经处理方案。`);
+        tags.push("神经相关");
+      }
+
+      if (state.joint.hits.length) {
+        actions.push(`关节相关项目：${state.joint.hits.join("、")}，推荐对应处理方案。`);
+        tags.push("关节相关");
+      }
+
+      if (state.muscle.hits.length) {
+        actions.push(`肌肉相关项目：${state.muscle.hits.join("、")}，推荐手法 / 穴位 / 视频跟练。`);
+        tags.push("肌肉相关");
+      }
+
+      if (state.muscle.reliefAfterTreatment === "减轻") {
+        actions.push("处理后疼痛减轻：继续巩固，注意日常姿势。");
+        tags.push("已缓解");
+      }
+
+      if (needUltimate()) {
+        actions.push("已进入终极手法：福寿永昌 + 一指禅。");
+      }
+
+      if (state.ultimate.finalRetest === "明显减轻") {
+        actions.push("最终复测明显减轻：评估完成，继续巩固练习。");
+        tags.push("终极手法有效");
+      }
+
+      if (state.ultimate.finalRetest === "仍有疼痛") {
+        actions.push("最终复测仍有疼痛：建议预约线下评估，进一步排查。");
+        addMedicalAdvice("建议预约线下评估，进一步排查");
+        tags.push("建议线下评估");
+      }
+
+      if (!actions.length) {
+        actions.push("当前未形成明确阳性结果，建议复查前面步骤或预约线下评估。");
+      }
+
+      return {
+        visceral,
+        neuro,
+        joint,
+        muscle,
+        actions,
+        needMedical: state.report.needMedical,
+        tags
+      };
+    }
+
+    prevBtn.addEventListener("click", prevStepFn);
+    nextBtn.addEventListener("click", nextStep);
+
+    render();
+  </script>
+</body>
+</html>
